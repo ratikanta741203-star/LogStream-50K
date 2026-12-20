@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGSTREAM 50K (Lite) — Live Log Monitoring</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== 1. TOP NAVIGATION ===================== -->
+<header class="topnav">
+  <div class="brand">
+    <div class="logo-mark" aria-hidden="true">
+      <span class="logo-bars"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="brand-text">
+      <h1>LOGSTREAM <span>50K</span> <em>(Lite)</em></h1>
+      <p>Zero-Jank Virtualized Terminal</p>
+    </div>
+    <span class="env-badge" title="Environment">DEVELOPMENT</span>
+  </div>
+
+  <div class="topnav-right">
+    <div class="conn-status" title="Server connection">
+      <span id="connDot" class="status-dot loading" aria-hidden="true"></span>
+      <span id="connText">Connecting to prod-edge-01…</span>
+    </div>
+    <div class="clock-box" title="Local time">
+      <span class="clock-label">LOCAL</span>
+      <time id="liveClock">--:--:--</time>
+    </div>
+    <div class="settings-wrap">
+      <button id="settingsBtn" class="icon-btn" type="button" aria-haspopup="dialog"
+              aria-expanded="false" aria-controls="settingsPanel" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.27.4-1.51 1Z"/>
+        </svg>
+        <span class="sr-only">Settings</span>
+      </button>
+
+      <div id="settingsPanel" class="settings-panel" role="dialog" aria-label="Settings" hidden>
+        <div class="settings-head">
+          <h2>System Configuration</h2>
+          <button id="settingsClose" class="icon-btn small" type="button" title="Close settings" aria-label="Close settings">✕</button>
+        </div>
+        <label class="setting-row">
+          <input id="followToggle" type="checkbox" checked>
+          <span>Auto-follow live tail</span>
+        </label>
+        <label class="setting-row">
+          <input id="lineToggle" type="checkbox" checked>
+          <span>Show line numbers</span>
+        </label>
+        <label class="setting-row">
+          <input id="timeToggle" type="checkbox" checked>
+          <span>Show timestamps</span>
+        </label>
+        <label class="setting-row">
+          <span>Row density</span>
+          <select id="densitySel">
+            <option value="24">Compact · 24px</option>
+            <option value="28" selected>Comfortable · 28px</option>
+            <option value="34">Spacious · 34px</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>Stream rate</span>
+          <select id="rateSel">
+            <option value="10">10 logs/sec</option>
+            <option value="25" selected>25 logs/sec</option>
+            <option value="50">50 logs/sec</option>
+          </select>
+        </label>
+        <p class="settings-note">Standard rate is 25 logs/sec. Stress test mode can temporarily raise throughput for renderer testing.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- ===================== 2. LEFT SIDEBAR ===================== -->
+  <nav class="sidebar" aria-label="Primary">
+    <button class="nav-item" type="button" data-nav="overview">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span class="nav-label">Overview</span>
+    </button>
+    <button class="nav-item active" type="button" data-nav="terminal">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M12 15h5"/></svg>
+      <span class="nav-label">Live Terminal</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="nav-label">Search &amp; Filter</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="perf">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a7 7 0 1 1 7-7"/><path d="M12 15 16 9"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/><path d="M3 21h18"/></svg>
+      <span class="nav-label">Performance Monitor</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="config">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
+      <span class="nav-label">System Configuration</span>
+    </button>
+    <button class="nav-item" type="button" data-nav="about">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+      <span class="nav-label">About LogStream</span>
+    </button>
+    <div class="sidebar-foot">
+      <span class="sidebar-foot-title">LOGSTREAM 50K (Lite)</span>
+      <span>Vanilla JS · no dependencies</span>
+      <span>Virtualization cap: 60 rows</span>
+    </div>
+  </nav>
+
+  <!-- ===================== MAIN COLUMN ===================== -->
+  <div class="maincol" id="mainCol">
+
+    <!-- 3. MAIN HEADER -->
+    <section class="pagehead">
+      <div class="pagehead-text">
+        <h2>Live Log Monitoring</h2>
+        <p class="server-line">
+          <span class="server-id">prod-edge-01</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span id="connDot2" class="status-dot loading" aria-hidden="true"></span>
+          <span id="liveLabel">Loading 50,000 logs…</span>
+        </p>
+      </div>
+      <div class="pagehead-actions">
+        <span id="liveDot" class="live-dot loading" aria-hidden="true"></span>
+        <button id="pauseBtn" class="btn-primary" type="button" disabled>❚❚&ensp;Pause stream</button>
+      </div>
+    </section>
+
+    <!-- 4. STATISTICS CARDS -->
+    <section class="stats-cards" id="statsCards" aria-label="Log statistics">
+      <button class="stat-card" type="button" data-card="total" title="Show all severities">
+        <span class="stat-label">Total Logs</span>
+        <span class="stat-value" id="stTotal">0</span>
+        <span class="stat-hint">Buffered · click to reset filter</span>
+      </button>
+      <button class="stat-card" type="button" data-card="filtered" title="Go to search">
+        <span class="stat-label">Filtered Count</span>
+        <span class="stat-value accent" id="stFiltered">0</span>
+        <span class="stat-hint">Match current severity · click to search</span>
+      </button>
+      <button class="stat-card" type="button" data-card="dom" title="Highlight the status bar">
+        <span class="stat-label">Active DOM Nodes</span>
+        <span class="stat-value" id="stDomCard">0 / 60</span>
+        <span class="stat-hint">.log-row elements · hard cap 60</span>
+      </button>
+      <button class="stat-card" type="button" data-card="rate" title="Pause or resume the stream">
+        <span class="stat-label">Logs Per Second</span>
+        <span class="stat-value accent" id="stRate">—</span>
+        <span class="stat-hint">Incoming rate · click to pause/resume</span>
+      </button>
+      <button class="stat-card card-error" type="button" data-card="error" title="Filter to ERROR only">
+        <span class="stat-label">Total Errors</span>
+        <span class="stat-value err" id="stError">0</span>
+        <span class="stat-hint">ERROR severity · click to filter</span>
+      </button>
+      <button class="stat-card card-warn" type="button" data-card="warn" title="Filter to WARN only">
+        <span class="stat-label">Total Warnings</span>
+        <span class="stat-value warn" id="stWarn">0</span>
+        <span class="stat-hint">WARN severity · click to filter</span>
+      </button>
+    </section>
+
+    <!-- 6. SEARCH TOOLBAR -->
+    <section class="toolbar panel" aria-label="Search and filter">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Search message, service, source or timestamp…  ( / to focus )"
+               autocomplete="off" spellcheck="false" disabled>
+        <button id="clearSearchBtn" class="clear-btn" type="button" title="Clear search (Esc)" aria-label="Clear search" disabled>✕</button>
+      </div>
+
+      <button id="regexToggleBtn" class="btn-toggle" type="button" aria-pressed="false"
+              title="Treat the search text as a regular expression" disabled>&lt;/&gt;&ensp;Regex</button>
+
+      <div class="match-nav">
+        <button id="prevMatchBtn" class="btn" type="button" disabled title="Previous match (Shift+Enter / Arrow Up)">‹ Prev</button>
+        <span id="matchInfo" class="match-info" aria-live="polite">—</span>
+        <button id="nextMatchBtn" class="btn" type="button" disabled title="Next match (Enter / Arrow Down)">Next ›</button>
+      </div>
+
+      <div class="sev-group" role="group" aria-label="Severity filter">
+        <button class="sev-pill active" type="button" data-level="ALL" aria-pressed="true">ALL</button>
+        <button class="sev-pill sev-info" type="button" data-level="INFO" aria-pressed="false">INFO</button>
+        <button class="sev-pill sev-debug" type="button" data-level="DEBUG" aria-pressed="false">DEBUG</button>
+        <button class="sev-pill sev-warn" type="button" data-level="WARN" aria-pressed="false">WARN</button>
+        <button class="sev-pill sev-error" type="button" data-level="ERROR" aria-pressed="false">ERROR</button>
+      </div>
+    </section>
+
+    <!-- ACTIONS / CONTROLS -->
+    <section class="actions panel" aria-label="Terminal actions">
+      <div class="action-group">
+        <button id="clearFiltersBtn" class="btn btn-sm" type="button" title="Clear filters and show all severities">Clear Filters</button>
+        <button id="selectAllLevelsBtn" class="btn btn-sm" type="button" title="Select all severity levels">Select All Levels</button>
+        <button id="clearDisplayBtn" class="btn btn-sm" type="button" title="Clear visible terminal without corrupting the data model">Clear Display</button>
+        <button id="resetDemoBtn" class="btn btn-sm" type="button" title="Reset the demo (reload 50,000 logs and restart)">Reset Demo</button>
+      </div>
+      <div class="action-group">
+        <button id="copySelectedBtn" class="btn btn-sm" type="button" title="Copy the selected log row">Copy Selected</button>
+        <button id="copyVisibleBtn" class="btn btn-sm" type="button" title="Copy the currently rendered visible logs">Copy Visible</button>
+        <button id="downloadTxtBtn" class="btn btn-sm" type="button" title="Download filtered logs as TXT">Download TXT</button>
+        <button id="downloadJsonBtn" class="btn btn-sm" type="button" title="Download filtered logs as JSON">Download JSON</button>
+      </div>
+      <div class="action-group">
+        <button id="toggleTimeBtn" class="btn btn-sm" type="button" aria-pressed="true" title="Toggle timestamps">Timestamps</button>
+        <button id="toggleLineBtn" class="btn btn-sm" type="button" aria-pressed="true" title="Toggle line numbers">Line Numbers</button>
+        <button id="compactBtn" class="btn btn-sm" type="button" aria-pressed="false" title="Toggle compact terminal mode">Compact</button>
+        <label class="font-size-ctl">Font
+          <select id="fontSizeSel" aria-label="Terminal font size">
+            <option value="11">11px</option>
+            <option value="12.5" selected>12.5px</option>
+            <option value="14">14px</option>
+          </select>
+        </label>
+      </div>
+      <div class="action-group action-group-right">
+        <button id="stressBtn" class="btn btn-sm btn-warn" type="button" aria-pressed="false" title="Stress test: temporarily increase stream rate (standard is 25/s)">Stress Test</button>
+        <button id="helpBtn" class="btn btn-sm" type="button" title="Show keyboard shortcuts">Shortcuts</button>
+      </div>
+      <span id="actionStatus" class="action-status" aria-live="polite"></span>
+    </section>
+
+    <div id="loadBarWrap" role="progressbar" aria-label="Initial load progress"
+         aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0">
+      <div id="loadBar"></div>
+      <span id="loadText">Generating 50,000 logs…</span>
+    </div>
+
+    <!-- 5. TERMINAL SECTION -->
+    <section class="terminal panel" id="terminalPanel" aria-label="Live terminal">
+      <div class="term-head">
+        <span class="term-dots" aria-hidden="true"><i class="dot-r"></i><i class="dot-y"></i><i class="dot-g"></i></span>
+        <span class="term-title">live-terminal — prod-edge-01</span>
+        <span id="selectionInfo" class="selection-info">No row selected</span>
+        <span class="term-head-right">
+          <span id="followState" class="follow-state">Following tail</span>
+        </span>
+      </div>
+      <div class="term-cols" aria-hidden="true">
+        <span class="col-line">#</span>
+        <span class="col-time">Timestamp</span>
+        <span class="col-level">Severity</span>
+        <span class="col-source">Source</span>
+        <span class="col-msg">Message</span>
+      </div>
+      <main id="viewport" tabindex="0" aria-label="Log stream viewport">
+        <div id="fullHeight">
+          <div id="topSpacer"></div>
+          <div id="rowPool" role="log" aria-label="Log entries"></div>
+          <div id="bottomSpacer"></div>
+        </div>
+        <div id="emptyState" hidden>
+          <p class="empty-title">No logs match the current filters</p>
+          <p class="empty-hint">Try a different severity, or clear the search keyword.</p>
+        </div>
+      </main>
+      <button id="jumpBtn" class="btn btn-live" type="button" hidden title="Jump to the newest log and resume auto-scroll">↓ Jump to Latest</button>
+    </section>
+
+    <!-- 7. BOTTOM STATUS BAR / PERFORMANCE MONITOR -->
+    <footer class="statusbar panel" id="statusBar" aria-label="Status and performance">
+      <span class="status-item">Total <b id="stTotalBar">0</b></span>
+      <span class="status-item">Filtered <b id="stFilteredBar">0</b></span>
+      <span class="status-item">Virtualization <b id="virtStatus" class="ok">Active · cap 60</b></span>
+      <span class="status-item">DOM nodes <b id="stDomStatus">0 / 60</b></span>
+      <span class="status-item">Logs/sec <b id="stRateBar">—</b></span>
+      <span class="status-item">Errors <b id="stErrorBar" class="err-text">0</b></span>
+      <span class="status-item">Warnings <b id="stWarnBar" class="warn-text">0</b></span>
+      <span class="status-item">Render (avg) <b id="stRender">—</b></span>
+      <span class="status-item">Last render <b id="stLastRender">—</b></span>
+      <span class="status-item">Visible range <b id="stRange">—</b></span>
+      <span class="status-item">Stream <b id="streamStatus">Loading…</b></span>
+      <span class="status-item">FPS <b id="stFps">—</b></span>
+      <span class="status-item">Heap <b id="stMem">n/a</b></span>
+      <span class="status-item">scrollTop <b id="stScroll">0</b></span>
+      <span class="status-item perf-indicator-wrap">Perf <b id="perfIndicator" class="ok">● GOOD</b></span>
+      <span class="status-item spark-wrap" title="Error rate sparkline (errors per sample)">
+        <span class="spark-label">Error rate</span>
+        <canvas id="errorSpark" width="120" height="24" aria-label="Error rate sparkline" role="img"></canvas>
+      </span>
+    </footer>
+  </div>
+</div>
+
+<!-- About dialog -->
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="about-head">
+    <h2 id="aboutTitle">About LogStream 50K (Lite)</h2>
+    <button id="aboutClose" class="icon-btn small" type="button" aria-label="Close about dialog">✕</button>
+  </div>
+  <p>A zero-jank, browser-based log terminal in pure vanilla JavaScript — no frameworks, no virtualization libraries, no build step.</p>
+  <dl class="about-specs">
+    <div><dt>Buffered logs</dt><dd id="aboutTotal">—</dd></div>
+    <div><dt>Filtered logs</dt><dd id="aboutFiltered">—</dd></div>
+    <div><dt>DOM .log-row nodes</dt><dd id="aboutDom">—</dd></div>
+    <div><dt>Node cap</dt><dd>60 (enforced programmatically)</dd></div>
+    <div><dt>Stream rate</dt><dd id="aboutRate">—</dd></div>
+    <div><dt>Rendering</dt><dd>Spacer-based virtual scroll · rAF-batched · node pool reuse</dd></div>
+  </dl>
+  <p class="about-note">50,000+ logs never enter the DOM: only the visible window plus overscan is rendered into a pooled, reused set of rows.</p>
+</dialog>
+
+<!-- Shortcuts dialog -->
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="about-head">
+    <h2 id="helpTitle">Keyboard shortcuts</h2>
+    <button id="helpClose" class="icon-btn small" type="button" aria-label="Close shortcuts dialog">✕</button>
+  </div>
+  <dl class="about-specs shortcuts-list">
+    <div><dt>Ctrl + F</dt><dd>Focus search</dd></div>
+    <div><dt>Escape</dt><dd>Clear search / close dialog</dd></div>
+    <div><dt>Enter / Arrow Down</dt><dd>Next match (while search focused)</dd></div>
+    <div><dt>Shift+Enter / Arrow Up</dt><dd>Previous match (while search focused)</dd></div>
+    <div><dt>End</dt><dd>Jump to latest (reactivate auto-scroll)</dd></div>
+    <div><dt>Ctrl + Shift + P</dt><dd>Pause / Resume stream</dd></div>
+    <div><dt>/</dt><dd>Focus search (quick)</dd></div>
+  </dl>
+</dialog>
+
+<script src="generator.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
